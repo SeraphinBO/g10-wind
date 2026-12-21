@@ -209,6 +209,14 @@ button.kpi:hover { border-color: var(--ink-3); }
 .ck-life-in { margin: 12px 0 8px; } .ck-eol button { font-size: 12px; }
 .tour-btn { background: var(--strong); color: var(--strong-ink); border: 1px solid var(--strong); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
 .tour { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: min(560px, calc(100vw - 32px)); background: var(--strong); color: var(--strong-ink); border-radius: 14px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.28); display: grid; gap: 8px; }
+/* 21 Dec: the pointer of the tour's drag demo on Paths and zones */
+#sbPanel.tab-off, #rtPanel.tab-off { display: none !important; }
+.zn-cur { position: fixed; left: 0; top: 0; z-index: 2147483000; width: 22px; height: 24px; pointer-events: none; will-change: transform; }
+.zn-cur svg { display: block; fill: #FFFFFF; stroke: #0B0B0B; stroke-width: 1.4px; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); transform-origin: 2px 1.5px; transition: transform .12s; }
+.zn-cur i { position: absolute; left: -9px; top: -9.5px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; transform: scale(.4); transition: transform .18s, opacity .18s; }
+.zn-cur.down svg { transform: scale(.86); }
+.zn-cur.down i { opacity: 1; transform: scale(1); }
+#znSide .btn-ghost.zn-press { transform: translate(2px, 2px); background: var(--accent); color: #0B0B0B; }
 .tour-h { display: flex; align-items: center; gap: 10px; } .tour-h b { font-size: 15px; } .tour-n { font-family: var(--f-mono); font-size: 12px; color: var(--strong-ink-2); }
 .tour-x { margin-left: auto; background: none; border: 1px solid var(--strong-line); color: var(--strong-ink-2); border-radius: 8px; padding: 1px 9px; font-size: 15px; cursor: pointer; }
 .tour p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--strong-ink); }
@@ -913,7 +921,7 @@ table.btab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
       </div></div>
     </nav>
     <div class="facts">
-      <button class="tour-btn" id="tourBtn" type="button">▶ Tour, 14 stops</button>
+      <button class="tour-btn" id="tourBtn" type="button">▶ Tour, 15 stops</button>
       <button class="tour-btn" id="tourBtn90" type="button" hidden>▶ 90 seconds, 4 stops</button>
       <button class="tour-btn" id="tourBtnAll" type="button" hidden>▶ Play to Energy, 90 s</button>
       <button class="tour-btn" id="tourBtn60" type="button" hidden>▶ All sheets, 60 s</button>
@@ -1100,7 +1108,7 @@ table.btab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
         <button class="play" id="bPlay" type="button"><svg viewBox="0 0 14 14" id="bPlayIcon"><path d="M3 1.5 L12 7 L3 12.5 Z" fill="currentColor"/></svg><span id="bPlayTxt">Play the build</span></button>
         <div class="tl-step" id="bNow"></div>
       </div>
-      <input type="range" id="bWeek" min="0" max="100" value="0" step="0.5" aria-label="Construction week">
+      <input type="range" id="bWeek" min="0" max="100" value="0" step="0.1" aria-label="Construction week">
       <div class="b-key"><span><i class="k-blocks"></i>blocks in place (left axis)</span><span><i class="k-homes"></i>homes handed over (right axis)</span><span><i class="k-now"></i>week shown in the model</span></div>
       <div class="chart" id="bChart"></div>
       <p class="note" id="bNote"></p>
@@ -1209,7 +1217,7 @@ table.btab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
         <select class="speed" id="speed"><option value="3">Slow</option><option value="9" selected>Normal</option><option value="30">Fast</option></select>
       </div>
     </div>
-    <input type="range" id="slider" min="0" max="4035" value="4035" aria-label="Growth step">
+    <input type="range" id="slider" min="0" max="3633" value="3633" aria-label="Growth step">
     <p class="note" style="margin:6px 0 0">Growth starts from the circulation: the factory and its plinth first, then the cores and the street; homes and community rooms plug on as the street reaches them; gardens and terraces last.</p>
     <div class="charts">
       <div class="chart" id="chartMods"></div>
@@ -2397,7 +2405,7 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
   $('#k-mod-of').textContent = fmt(NSTEP); $('#k-cost-of').textContent = eurM(MET.total);
   $('#k-homes-of').textContent = fmt(groupCount[gHousing]); $('#k-rooms-of').textContent = fmt(groupCount[gRooms]);
   $('#k-homes-sw').style.background = G[gHousing].color; $('#k-rooms-sw').style.background = G[gRooms].color;
-  $('#stepMax').textContent = fmt(NSTEP); $('#f-mods').textContent = fmt(NSTEP); $('#f-cost').textContent = eurM(MET.total);
+  $('#stepMax').textContent = fmt(NSTEP); $('#slider').max = NSTEP; $('#f-mods').textContent = fmt(NSTEP); $('#f-cost').textContent = eurM(MET.total);   // 21 Dec: the bar ends at the last step (it was fixed at 4,035 from an older file)
   $('#k-homes').addEventListener('click', () => setFocus(S.focus && S.focus.kind === 'group' && S.focus.g === gHousing ? null : { kind: 'group', g: gHousing }));
   $('#k-rooms').addEventListener('click', () => setFocus(S.focus && S.focus.kind === 'group' && S.focus.g === gRooms ? null : { kind: 'group', g: gRooms }));
   $('#k-cost').addEventListener('click', () => document.getElementById('c-cost').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
@@ -2645,10 +2653,14 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
 
   // ---- panel: floats over the model on wide screens, sits under it on phones
   const narrowQ = matchMedia('(max-width: 860px)');
+  // 21 Dec: the section box and the route act on this model only; on a sheet with its own view they stay out of the way,
+  // so the sheet's own panel (the Massing sliders, for one) is not hidden behind them. They come back with the model.
+  const OWN_VIEW = new Set(['massing', 'zones', 'workflow', 'plans', 'construction', 'renders']);
   function placePanel() {
-    const card = view.closest('.stage-card'), dock = $('#sideDock'), below = narrowQ.matches, any = !$('#rtPanel').hidden || !$('#sbPanel').hidden;
+    const own = OWN_VIEW.has(S.tab);
+    const card = view.closest('.stage-card'), dock = $('#sideDock'), below = narrowQ.matches, any = !own && (!$('#rtPanel').hidden || !$('#sbPanel').hidden);
     for (const el of [$('#sbPanel'), $('#rtPanel')]) {
-      el.classList.toggle('below', below);
+      el.classList.toggle('below', below); el.classList.toggle('tab-off', own);
       if (below && el.parentNode !== card.parentNode) card.after(el);
       if (!below && el.parentNode !== dock) dock.appendChild(el);
     }
@@ -3021,6 +3033,7 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
     drawCharts();
     hooks.tab.forEach(f => f(tab));
     const db = $('#dockBack'), ts = $('#tab-' + tab); if (db && ts) db.textContent = '← Back to ' + ts.textContent.trim();
+    placePanel();
   }
   window.addEventListener('hashchange', route);
 
@@ -4914,7 +4927,7 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
       '<p class="note">Crane stands: fewest stands that reach every unit made on the lines or put up from a kit, stage by stage, on open ground (no module above, any level). Inside a stage the crane works stand by stand, in the order the street reaches them, as in the programme.</p>';
   }
   function recompute() {
-    SCH = schedule(); $('#bWeek').max = SCH.total.toFixed(1);
+    SCH = schedule(); $('#bWeek').max = SCH.total.toFixed(1);   // 21 Dec: steps of 0.1 week, so the end of the bar is the last week (steps of 0.5 stopped at 188.0 of 188.1)
     $('#bTotal').textContent = wk(SCH.total) + ' weeks · ' + fmt(SCH.lifts) + ' lifts';
     $('#bNote').textContent = 'The street is built in the order it grows on the Overview: out of the factory along the circulation, homes plugging on as it reaches them. Courts and terraces go up with the street beside them; gardens are planted last. Four stages of equal line work; in each, the crane works stand by stand. Nothing goes up before what it stands on. The crane lifts each block a week after it leaves the line, so the slower of the two sets the pace. A home is handed over ' + HAND + ' weeks after it is closed above and the street reaches it.';
     renderSide(); drawChart(); drawPeople(); drawFlow(); drawTable(); drawForest(); drawSite(); show(Math.min(W, SCH.total));
@@ -7023,6 +7036,8 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
       go: async () => { await goTab('#overview'); offRoute(); A.setFocus(null); A.isoView(); top(); } },
     { t: 'The first massing', d: () => 'Before Monoceros: every 3.6 m square of the hillside gets a fitness score from its trees and slope, three bands split it into factory, middle and housing, and each column is copied up a random number of storeys. Move the sliders on the left and it rebuilds with the same rules and seeds as Grasshopper.',
       go: async () => { offRoute(); await goTab('#massing'); await wait(400); if (A.massing) { A.massing.go(5, true); } top(); } },
+    { t: 'Paths and zones', d: () => (find('zones') ? find('zones') + ' ' : '') + 'Drag a white point and the zones follow; one click brings the drawn curves back.',
+      go: async () => { offRoute(); await goTab('#zones'); await wait(400); if (A.zones) { if (A.zones.st.step < A.zones.SI.circ) A.zones.go(A.zones.SI.circ, true); top(); await wait(900); if (A.zones.demo) A.zones.demo(); } } },
     { t: 'From block to building', d: () => 'How Monoceros builds it: each block becomes a module that carries one light curve, the solver places ' + fmt((A.D.wf && A.D.wf.wfc.length) || 0) + ' curves, and each curve is swapped back for its block, read from its corners. Click a step on the left to jump.',
       go: async () => { offRoute(); await goTab('#workflow'); await wait(300); if (A.wf) { A.wf.jump(0); A.wf.play(true); } top(); } },
     { t: 'Joining the homes', d: () => 'After the solve some homes had no way to the street. A planner proposed ' + (A.D.cn ? A.D.cn.added.length : 100) + ' corridor and stair cells, join by join, keeping each join only if the walk check said it helped: ' + (A.D.cn ? A.D.cn.before.homes_reached + ' → ' + A.D.cn.after.homes_reached : '69 → 82') + ' of ' + (A.D.cn ? A.D.cn.before.homes + ' homes then placed. Monoceros then solved those cells again (the repair), keeping every walk inside the rules; the clean-up joined the last two.' : homesN + ' homes. Monoceros then solved those cells again (the repair), keeping every walk inside the rules.'),
@@ -7150,7 +7165,7 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
     if (e.key === ' ' && timed) { e.preventDefault(); play(!auto); }
     else if (e.key === 'ArrowRight' || (timed && e.key === 'PageDown')) { e.preventDefault(); if (k < L.length - 1) go(k + 1); }
     else if (e.key === 'ArrowLeft' || (timed && e.key === 'PageUp')) { e.preventDefault(); if (k > 0) go(k - 1); } });
-  const btn = $('#tourBtn'); if (btn) btn.addEventListener('click', () => go(0, STEPS));
+  const btn = $('#tourBtn'); if (btn) { btn.textContent = '▶ Tour, ' + STEPS.length + ' stops'; btn.addEventListener('click', () => go(0, STEPS)); }
   const btn90 = $('#tourBtn90'); if (btn90) btn90.addEventListener('click', () => go(0, SHORT));
   const btnAll = $('#tourBtnAll'); if (btnAll) btnAll.addEventListener('click', () => go(0, AUTO, true));
   const btn60 = $('#tourBtn60'); if (btn60) btn60.addEventListener('click', () => go(0, WALK, true));
@@ -8534,7 +8549,7 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
   function side() {
     const el = $('#msSide'); if (!el || !R) return;
     const s = st.step, grp = (from, html) => '<div class="ms-grp' + (s >= from ? '' : ' off') + '">' + html + '</div>';
-    el.innerHTML = '<div class="eyebrow">Massing generator</div>' +
+    const html = '<div class="eyebrow">Massing generator</div>' +
       '<ol class="wf-steps">' + STEPS.map((S, k) => '<li><button type="button" data-ms="' + k + '"' + (k === s ? ' aria-current="step"' : '') + '><span>' + (k + 1) + '</span>' + esc(S.t.replace(/:.*$/, '')) + '</button></li>').join('') + '</ol>' +
       '<div class="rt-lab">Rules (sliders from the Grasshopper file)</div>' +
       grp(2, '<div class="ms-h">Bands</div>' + slider('cull1', 'Factory below', 0.05, 0.95, 0.01) + slider('cull2', 'Housing from', 0.05, 0.95, 0.01)) +
@@ -8545,6 +8560,18 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
       '<dl class="pl-dl"><dt>Columns</dt><dd>' + R.colsBy.factory + ' factory · ' + R.colsBy.middle + ' middle · ' + R.colsBy.housing + ' housing</dd><dt>Cells</dt><dd>' + fmt(R.cells) + ' · ' + area(R.cells) + '</dd>' +
       '<dt>Check</dt><dd class="' + (R.match === NF ? 'ok' : '') + '">' + (R.match === NF && R.cells === 5021 ? 'Same as the Monoceros file: ' + fmt(NF) + ' of ' + fmt(NF) + ' columns, 5,021 cells' : fmt(R.match) + ' of ' + fmt(NF) + ' columns as in the file') + '</dd></dl>' +
       '<button type="button" class="btn-ghost" data-ms="reset"' + (R.isDefault ? ' disabled' : '') + '>Back to the file’s values</button>';
+    // 21 Dec: once built, the panel is updated in place, so a slider being dragged or a number being typed is never replaced
+    const nOld = el.querySelectorAll('[data-p]').length;
+    if (!nOld) { el.innerHTML = html; return; }
+    const tpl = document.createElement('div'); tpl.innerHTML = html;
+    const gO = el.querySelectorAll('.ms-grp'), gN = tpl.querySelectorAll('.ms-grp'), bO = el.querySelectorAll('.wf-steps button'), bN = tpl.querySelectorAll('.wf-steps button');
+    if (tpl.querySelectorAll('[data-p]').length !== nOld || gO.length !== gN.length || bO.length !== bN.length) { el.innerHTML = html; return; }
+    gO.forEach((g, i) => { if (g.className !== gN[i].className) g.className = gN[i].className; });
+    bO.forEach((b, i) => { if (bN[i].hasAttribute('aria-current')) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    el.querySelectorAll('[data-p]').forEach(inp => { const v = String(P[inp.dataset.p]); if (inp !== document.activeElement && inp.value !== v) inp.value = v; });
+    el.querySelectorAll('[data-v]').forEach(o => { const n = tpl.querySelector('[data-v="' + o.dataset.v + '"]'); if (n && o.textContent !== n.textContent) o.textContent = n.textContent; });
+    const dO = el.querySelector('dl.pl-dl'), dN = tpl.querySelector('dl.pl-dl'); if (dO && dN && dO.innerHTML !== dN.innerHTML) dO.innerHTML = dN.innerHTML;
+    const rb = el.querySelector('[data-ms="reset"]'); if (rb) rb.disabled = !!R.isDefault;
   }
   let rerunT = 0;
   function onRule(t) {
@@ -9003,6 +9030,30 @@ function G10zone(centres, cell, o) {
 }
 </script>
 <script>
+// 21 Dec: bring a side panel up to date without replacing the parts that did not change, so a slider being dragged,
+// a number being typed or a button being pressed stays the same element (rebuilding the panel stopped every drag after one notch)
+window.G10morph = window.G10morph || ((el, html) => {
+  if (!el.firstChild) { el.innerHTML = html; return; }
+  const t = document.createElement('div'); t.innerHTML = html;
+  // what the page adds by itself is left alone: the "Read on" button after a long paragraph, and its fold marks
+  const foreign = n => n.nodeType === 1 && n.classList.contains('fold-b'), KEEP = ['fold', 'fold-l', 'open'];
+  const drop = x => { const nx = x.nextSibling; if (nx && foreign(nx)) nx.remove(); x.remove(); };
+  const same = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || a.tagName === b.tagName);
+  const node = (a, b) => {
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    const act = a === document.activeElement;
+    for (const at of [...a.attributes]) if (!b.hasAttribute(at.name) && at.name !== 'class' && at.name !== 'data-fold') a.removeAttribute(at.name);
+    for (const at of [...b.attributes]) if (at.name !== 'class' && a.getAttribute(at.name) !== at.value && !(act && at.name === 'value')) a.setAttribute(at.name, at.value);
+    const cls = [...new Set([...(b.getAttribute('class') || '').split(/\s+/), ...KEEP.filter(c => a.classList.contains(c))])].filter(Boolean).join(' ');
+    if ((a.getAttribute('class') || '') !== cls) { if (cls) a.setAttribute('class', cls); else a.removeAttribute('class'); }
+    if (a.tagName === 'INPUT') { if (!act) { if (a.type === 'checkbox' || a.type === 'radio') a.checked = b.hasAttribute('checked'); else { const v = b.getAttribute('value'); if (v !== null && a.value !== v) a.value = v; } } return; }
+    kids(a, b);
+  };
+  const kids = (a, b) => { const X = [...a.childNodes].filter(n => !foreign(n)), Y = [...b.childNodes];
+    Y.forEach((y, i) => { const x = X[i]; if (!x) a.appendChild(y); else if (same(x, y)) node(x, y); else { const nx = x.nextSibling; if (nx && foreign(nx)) nx.remove(); a.replaceChild(y, x); } });
+    for (let i = Y.length; i < X.length; i++) drop(X[i]); };
+  kids(el, t);
+});
 // ======================================================================= Paths and zones tab: Site to zones (G10_Zones), run live on the massing
 (async () => {
   const A = await window.G10ready, $ = s => document.querySelector(s), esc = A.esc, fmt = A.fmt, tok = A.tok, ZD = A.D.zn, MS = A.D.ms;
@@ -9207,13 +9258,70 @@ function G10zone(centres, cell, o) {
   Rn.domElement.addEventListener('pointerup', endDrag); Rn.domElement.addEventListener('pointercancel', endDrag);
   let rzT = 0, rzBusy = false;
   function rezone(now) { clearTimeout(rzT); rzT = setTimeout(() => { if (rzBusy) return; rzBusy = true; run(); prepare(); const keep = st.step; st.step = keep; showStep(false); rzBusy = false; }, now ? 0 : 60); }
+  function backToDrawn() { PATHS = ZD.paths.map(pl => pl.map(p => p.slice())); ZD.paths.forEach((pl, ci) => { for (let n = 0; n <= HANDLE_N; n++) handles[ci][n] = pl[Math.round(n * (pl.length - 1) / HANDLE_N)].slice(); }); edited = false; }
+
+  // ---------------------------------------------------------------- 21 Dec: for the tour, a white point dragged across the site,
+  // then "Back to the drawn curves" pressed, in about four seconds. Cut short (tab left, a real drag), it puts the curves back itself.
+  let demoRun = false;
+  function demo() {
+    if (!Z || drag || demoRun || A.S.tab !== 'zones') return;
+    if (st.step < SI.paths) go(SI.circ, true);
+    const rect = () => Rn.domElement.getBoundingClientRect();
+    const scr = (x, y) => { const v = new THREE.Vector3(x, y, ZTOP + 0.2).project(cam), r = rect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
+    const r0 = rect(), cx = r0.left + r0.width / 2, inView = (x, y) => x > r0.left + r0.width * .12 && x < r0.right - r0.width * .12 && y > r0.top + r0.height * .12 && y < r0.bottom - r0.height * .12;
+    const tb = document.querySelector('.tour'), tr = tb && !tb.hidden ? tb.getBoundingClientRect() : null;   // not under the tour's own box
+    const clear = (x, y) => inView(x, y) && !(tr && x > tr.left - 40 && x < tr.right + 40 && y > tr.top - 40 && y < tr.bottom + 40);
+    const aim = [cx, r0.top + r0.height * 0.4];
+    // the point to move: in clear view, not at the end of a curve, moved across its curve far enough to be seen (about 160 px, 5 to 14 cells)
+    let best = null;
+    handles.forEach((H, ci) => { for (let hi = 2; hi <= HANDLE_N - 2; hi++) {
+      const a = H[hi], [x0, y0] = scr(a[0], a[1]); if (!clear(x0, y0)) continue;
+      const tx = H[hi + 1][0] - H[hi - 1][0], ty = H[hi + 1][1] - H[hi - 1][1], tl = Math.hypot(tx, ty) || 1, nx = -ty / tl, ny = tx / tl;
+      for (const g of [1, -1]) {
+        const [x1, y1] = scr(a[0] + nx * g, a[1] + ny * g), ppm = Math.hypot(x1 - x0, y1 - y0) || 0.01;
+        const D = Math.max(5 * CW, Math.min(14 * CW, 160 / ppm)), q = [a[0] + nx * g * D, a[1] + ny * g * D], [x2, y2] = scr(q[0], q[1]);
+        if (!clear(x2, y2)) continue;
+        const mv = Math.hypot(x2 - x0, y2 - y0), sc = Math.hypot(x0 - aim[0], y0 - aim[1]) + Math.max(0, 140 - mv) * 4;   // a move of 140 px or more counts first
+        if (!best || sc < best.sc) best = { ci, hi, q, sc, px: [Math.round(x0), Math.round(y0), Math.round(x2), Math.round(y2)], m: Math.round(D) };
+      } } });
+    if (!best) return;
+    demo.last = best; demoRun = true;
+    const { ci, hi } = best, H = handles[ci], p0 = H[hi].slice(), p1 = best.q;
+    const cur = document.createElement('div'); cur.className = 'zn-cur'; cur.setAttribute('aria-hidden', 'true');
+    cur.innerHTML = '<i></i><svg viewBox="0 0 22 24" width="22" height="24"><path d="M2 1.5v17l4.6-4.1 3.1 7.2 3.4-1.5-3.1-7h6.4z"/></svg>';
+    document.body.appendChild(cur);
+    const place = (x, y) => { cur.style.transform = 'translate(' + (x - 2).toFixed(1) + 'px,' + (y - 1.5).toFixed(1) + 'px)'; };
+    const alive = () => A.S.tab === 'zones' && !drag && !stage.hidden;
+    const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    const tween = (ms, f) => new Promise(res => { const t0 = performance.now(); const fr = now => { if (!alive()) { res(false); return; } const u = Math.min(1, (now - t0) / ms); f(u); if (u < 1) requestAnimationFrame(fr); else res(true); }; requestAnimationFrame(fr); });
+    const pause = ms => new Promise(r => setTimeout(r, ms));
+    const end = cut => { cur.remove(); handleObjs[ci][hi].scale.setScalar(1); if (cut && edited) { backToDrawn(); rezone(true); } dirty = true; demoRun = false; };
+    (async () => {
+      cur.style.opacity = '0';
+      if (!await tween(450, u => { const e = ease(u), [x, y] = scr(p0[0], p0[1]); place(x + 70 * (1 - e), y + 60 * (1 - e)); cur.style.opacity = String(Math.min(1, u * 2)); })) return end(true);
+      cur.classList.add('down'); handleObjs[ci][hi].scale.setScalar(1.6); dirty = true; await pause(160);
+      // the curve follows the point every frame; the zones follow when the point is let go (as with the mouse), so the drag stays smooth
+      if (!await tween(1600, u => { const e = ease(u); H[hi] = [p0[0] + (p1[0] - p0[0]) * e, p0[1] + (p1[1] - p0[1]) * e]; PATHS[ci] = spline(H); edited = true; drawCurves(); dirty = true;
+        const [x, y] = scr(H[hi][0], H[hi][1]); place(x, y); })) return end(true);
+      cur.classList.remove('down'); handleObjs[ci][hi].scale.setScalar(1); rezone(true); dirty = true;
+      await pause(900); if (!alive()) return end(true);
+      let b = $('#znSide [data-zs="paths"]'); if (!b) return end(true);
+      const br = b.getBoundingClientRect(); if (br.bottom > innerHeight - 8 || br.top < 8) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); await pause(500); }
+      const [fx, fy] = scr(H[hi][0], H[hi][1]);
+      if (!await tween(650, u => { const e = ease(u), r = b.getBoundingClientRect(); place(fx + (r.left + r.width * .5 - fx) * e, fy + (r.top + r.height * .55 - fy) * e); })) return end(true);
+      cur.classList.add('down'); b.classList.add('zn-press'); await pause(180);
+      b.click(); cur.classList.remove('down'); await pause(200); b.classList.remove('zn-press');
+      await tween(350, u => { cur.style.opacity = String(1 - u); });
+      end(false);
+    })();
+  }
 
   // ---------------------------------------------------------------- side panel
   const check = (key, lab) => '<label class="ck-check"><input type="checkbox" data-zp="' + key + '"' + (P[key] ? ' checked' : '') + '> ' + lab + '</label>';
   const slider = (key, lab, min, max, stepv, unit) => '<label class="ms-sl"><span>' + lab + '</span><input type="range" data-zp="' + key + '" min="' + min + '" max="' + max + '" step="' + stepv + '" value="' + (+P[key]) + '"><b data-zv="' + key + '">' + (+P[key]) + (unit || '') + '</b></label>';
   function side() {
     const el = $('#znSide'); if (!el || !Z) return; const s = st.step, O = Z.out, grp = (from, html) => '<div class="ms-grp' + (s >= from ? '' : ' off') + '">' + html + '</div>';
-    el.innerHTML = '<div class="eyebrow">Paths and zones</div>' +
+    window.G10morph(el, '<div class="eyebrow">Paths and zones</div>' +
       '<ol class="wf-steps">' + STEPS.map((S, k) => '<li><button type="button" data-zs="' + k + '"' + (k === s ? ' aria-current="step"' : '') + '><span>' + (k + 1) + '</span>' + esc(S.t) + '</button></li>').join('') + '</ol>' +
       '<div class="rt-lab">Inputs of the Site to zones component</div>' +
       grp(SI.factory, '<div class="ms-h">Factory</div>' + slider('R', 'Radius (columns)', 4, 30, 1) + slider('max_plinth', 'Plinth below', 0, 4, 1) + slider('max_cut', 'Cut into hill', 0, 4, 1) + check('halls', 'One start slot per hall')) +
@@ -9224,13 +9332,13 @@ function G10zone(centres, cell, o) {
       '<dl class="pl-dl">' + Object.keys(ZN).filter(z => O[z] && O[z].length).map(z => '<dt><span class="ck-dot" style="background:' + ZN[z][1] + '"></span>' + ZN[z][0] + '</dt><dd>' + fmt(O[z].length) + '</dd>').join('') +
       '<dt>All cells</dt><dd>' + fmt(Object.values(O).reduce((a, v) => a + v.length, 0)) + '</dd><dt>Check</dt><dd class="' + (Z.ofFile ? 'ok' : '') + '">' + (Z.ofFile && Object.keys(DEF).every(k => P[k] === DEF[k]) ? 'Same as the Grasshopper file, cell for cell' : 'Changed from the file') + '</dd></dl>' +
       '<button type="button" class="btn-ghost" data-zs="reset"' + (edited || !Object.keys(DEF).every(k => P[k] === DEF[k]) ? '' : ' disabled') + '>Back to the file’s inputs</button>' +
-      (A.massing.isDefault() ? '' : '<p class="hint" style="margin:0">Zoning the massing you changed in the Massing tab.</p>');
+      (A.massing.isDefault() ? '' : '<p class="hint" style="margin:0">Zoning the massing you changed in the Massing tab.</p>'));
   }
   document.addEventListener('input', e => { const t = e.target.closest('#znSide [data-zp]'); if (!t) return; const k = t.dataset.zp;
     P[k] = t.type === 'checkbox' ? t.checked : +t.value; const o = $('#znSide [data-zv="' + k + '"]'); if (o) o.textContent = P[k];
     const want = { R: SI.factory, max_plinth: SI.factory, max_cut: SI.factory, halls: SI.starts, core_dist: SI.cores, core_min: SI.cores, core_size: SI.cores, stairs: SI.circ, band: SI.homes, court: SI.court, comm_band: SI.community, comm_plinth: SI.community }[k]; if (st.step < want) st.step = want; rezone(); });
   document.addEventListener('click', e => { if (A.S.tab !== 'zones') return; const b = e.target.closest('#znSide [data-zs], #znBelow [data-zs]'); if (!b) return; const v = b.dataset.zs;
-    if (v === 'reset' || v === 'paths') { PATHS = ZD.paths.map(pl => pl.map(p => p.slice())); ZD.paths.forEach((pl, ci) => { for (let n = 0; n <= HANDLE_N; n++) handles[ci][n] = pl[Math.round(n * (pl.length - 1) / HANDLE_N)].slice(); }); edited = false; if (v === 'reset') Object.assign(P, DEF); rezone(true); return; }
+    if (v === 'reset' || v === 'paths') { backToDrawn(); if (v === 'reset') Object.assign(P, DEF); rezone(true); return; }
     if (v === 'wf') { location.hash = '#workflow'; return; }
     go(+v, true); });
   stage.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
@@ -9303,7 +9411,7 @@ function G10zone(centres, cell, o) {
   A.hooks.tab.push(tab => { stage.hidden = tab !== 'zones'; if (tab !== 'zones') { st.playing = false; return; } start(); });
   if (A.S.tab === 'zones') { stage.hidden = false; start(); }
   requestAnimationFrame(loop);
-  A.zones = { scene, cellMesh, setFaint: c => { FAINT = c; if (Z) showStep(false); }, cam: { DIR, view, goal, placeCam, size, frame, orbit: deg => { DIR.applyAxisAngle(new THREE.Vector3(0, 0, 1), deg * Math.PI / 180); placeCam(); dirty = true; }, touch: () => { dirty = shDirty = true; } }, go, st, P, get Z() { return Z; }, run: () => { run(); prepare(); showStep(false); }, finish: () => { st.anim = 1; cellMesh.count = LIST.length; dirty = shDirty = true; } };
+  A.zones = { demo, SI, scene, cellMesh, setFaint: c => { FAINT = c; if (Z) showStep(false); }, cam: { DIR, view, goal, placeCam, size, frame, orbit: deg => { DIR.applyAxisAngle(new THREE.Vector3(0, 0, 1), deg * Math.PI / 180); placeCam(); dirty = true; }, touch: () => { dirty = shDirty = true; } }, go, st, P, get Z() { return Z; }, run: () => { run(); prepare(); showStep(false); }, finish: () => { st.anim = 1; cellMesh.count = LIST.length; dirty = shDirty = true; } };
 })();
 </script>
 <script>
@@ -9331,7 +9439,7 @@ function G10zone(centres, cell, o) {
   function side() {
     const el = $('#cnSide'); if (!el) return; const k = st.k, B = CN.before, F = CN.after, cur = k ? J[k - 1] : null;
     const kinds = { corridor: 0, opened: 0, stair: 0 }; AD.forEach((a, n) => { if (of[n] < k) kinds[a[1]]++; });
-    el.innerHTML = '<div class="eyebrow">Connection step</div>' +
+    window.G10morph(el, '<div class="eyebrow">Connection step</div>' +   // 21 Dec: updated in place, so the join slider can be dragged
       '<p class="cn-lead">After the solve, some homes had no walkable way to the street. A planner added corridors and stair towers in empty cells, one join at a time, and kept a join only if the walk check said it helped.' + (CN.final ? ' Then the Monoceros repair solved every one of these cells again inside the rules and kept the walks: ' + CN.final.homes_reached + ' of ' + CN.final.homes + ' homes, ' + CN.final.community_reached + ' of ' + CN.final.community + ' community rooms and ' + CN.final.lookouts_reached + ' of ' + CN.final.lookouts + ' lookouts in the final building.' : '') + (CN.rounds ? ' Joins 1–' + CN.rounds.r1 + ' are the first connection step. Joins ' + (CN.rounds.r1 + 1) + '–' + (CN.rounds.r1 + CN.rounds.r2) + ' are a second one on the repaired building, so its parts join inside, not only over the ground; joins ' + (CN.rounds.r1 + CN.rounds.r2 + 1) + '–' + J.length + ' kept the townhouse rooflights clear, gave Townhouse 4 a way out and added an escape stair' + (CN.rounds.r4 ? '; joins ' + (CN.rounds.r1 + CN.rounds.r2 + CN.rounds.r3 + 1) + '–' + J.length + ' are a fourth round: two more escape stairs, and the floating gable caps, stray pieces and stairs that led nowhere cleared' : '') + '. Monoceros solved each round again.' : (' The ' + J.length + ' joins are one connection step, run after the second pass; the clean-up after the repair joined the last two homes and took out dead ends.')) + '</p>' +
       '<div class="cn-ba"><div><span>Homes that reach the street</span><b>' + B.homes_reached + ' → ' + F.homes_reached + '</b><i>of ' + B.homes + '</i></div><div><span>Community rooms reached</span><b>' + B.community_reached + ' → ' + F.community_reached + '</b><i>of ' + B.community + '</i></div>' +
         '<div><span>Rooms with a way out</span><b>' + B.rooms_pct + '% → ' + F.rooms_pct + '%</b></div><div><span>Dead-end circulation</span><b>' + B.circ_dead_pct + '% → ' + F.circ_dead_pct + '%</b></div></div>' +
@@ -9339,7 +9447,7 @@ function G10zone(centres, cell, o) {
       (cur ? '<div class="ck-sel"><div class="ck-sel-h"><b>Join ' + cur[0] + '</b> · towards ' + esc(cur[1]) + '</div>' + (cur[2] ? '<dl><dt>Added</dt><dd>' + cur[2] + ' module' + (cur[2] > 1 ? 's' : '') + ' (cost ' + cur[3].toFixed(1) + ')</dd><dt>On the network</dt><dd>' + cur[4] + (CN.final ? ' rooms (homes, community rooms, lookouts, service floors, plant rooms)' : ' homes') + '</dd></dl>' : '<p class="hint" style="margin:0">No join found from this end: the planner tries another end cell.</p>') + '</div>'
         : '<p class="hint" style="margin:0">Before any join: the model as Monoceros left it. Press Play.</p>') +
       '<div class="ck-leg">' + Object.keys(KCOL).map(c => '<span><i style="background:' + KCOL[c] + '"></i>' + KNAME[c] + '<b>' + kinds[c] + '</b></span>').join('') + '<span><i style="background:' + NOW + '"></i>added in this join</span></div>' +
-      '<div class="cn-list">' + J.map((j, q) => '<button type="button" data-cn-j="' + (q + 1) + '"' + (q + 1 === k ? ' aria-current="step"' : '') + (j[2] ? '' : ' class="none"') + '><span>' + j[0] + '</span>' + esc(j[1]) + '<em>' + (j[2] ? '+' + j[2] : '–') + '</em></button>').join('') + '</div>';
+      '<div class="cn-list">' + J.map((j, q) => '<button type="button" data-cn-j="' + (q + 1) + '"' + (q + 1 === k ? ' aria-current="step"' : '') + (j[2] ? '' : ' class="none"') + '><span>' + j[0] + '</span>' + esc(j[1]) + '<em>' + (j[2] ? '+' + j[2] : '–') + '</em></button>').join('') + '</div>');
   }
   function set(k, frame) { st.k = Math.max(0, Math.min(J.length, k)); focus(); side(); if (frame && st.k) frameJoin(st.k - 1); }
   let timer = 0;
