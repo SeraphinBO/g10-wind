@@ -83,6 +83,13 @@ button { cursor: pointer; }
   background: var(--bg); padding-block: 10px 8px; margin-block: -10px -8px; border-bottom: 1px solid transparent; transition: border-color .15s; }
 .top.stuck { border-bottom-color: var(--line); }
 .top.stuck .tab-hint, .top.stuck .b-sub { display: none; }
+/* 21 Dec: once the page scrolls, the header keeps only the tabs, so the model window fits under it */
+.top.stuck .brand, .top.stuck .facts { display: none; }
+@media (min-width: 861px) {
+  /* 21 Dec: the model window stays in view under the header while the side panel beside it scrolls */
+  .layout > .stage-wrap { position: sticky; top: calc(var(--top-stuck, 100px) + 8px); align-self: start; }
+  .layout > .stage-wrap > .stage-card { height: min(80vh, 840px, calc(100vh - var(--top-stuck, 100px) - 18px)); min-height: min(600px, calc(100vh - var(--top-stuck, 100px) - 18px)); }
+}
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bg); }
 #topSentinel { height: 1px; margin-bottom: -15px; }
 .tab-hint { flex-basis: 100%; margin: 0; font-size: 12.5px; color: var(--ink-2); }
@@ -1835,6 +1842,8 @@ window.addEventListener('unhandledrejection', e => window.G10oops(e.reason && (e
     const syncTop = () => { const de = document.documentElement, bd = document.body; de.style.overflowAnchor = bd.style.overflowAnchor = 'none';   // no scroll correction while the two heights are measured
       top.style.marginBottom = ''; if (top.classList.contains('stuck')) { top.classList.remove('stuck'); const full = top.offsetHeight, m0 = parseFloat(getComputedStyle(top).marginBottom) || 0;
         top.classList.add('stuck'); const d = full - top.offsetHeight; if (d > 0) top.style.marginBottom = (m0 + d) + 'px'; }
+      { const was = top.classList.contains('stuck'); if (!was) top.classList.add('stuck'); const hs = top.getBoundingClientRect().height; if (!was) top.classList.remove('stuck');   // 21 Dec: the header's height once stuck, for the model window under it
+        if (hs > 0) de.style.setProperty('--top-stuck', Math.round(hs) + 'px'); }
       void top.offsetHeight; de.style.overflowAnchor = bd.style.overflowAnchor = ''; };
     new IntersectionObserver(([e]) => { const st = !e.isIntersecting; if (st === top.classList.contains('stuck')) return; top.classList.toggle('stuck', st); syncTop(); }).observe(document.getElementById('topSentinel'));
     addEventListener('resize', syncTop); new MutationObserver(syncTop).observe(document.querySelector('.app'), { attributes: true, attributeFilter: ['data-tab', 'data-sx'] }); window.G10syncTop = syncTop; }
